@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trabalhe Conosco | Mercado Pioneiro</title>
+<meta name="description" content="Quer trabalhar no Mercado Pioneiro? Deixe seus dados e o seu pré-currículo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6b3a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23f6c453' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="formulario.css">
+</head>
+<body>
+<header class="topo"><a href="index.html" class="marca"><span class="selo">P</span>Mercado Pioneiro</a></header>
+<main class="caixa">
+  <h1>Trabalhe Conosco</h1>
+  <p class="sub">Deixe seus dados. Quando surgir uma vaga com o seu perfil, a gente entra em contato.</p>
+  <form id="f" novalidate>
+    <div class="duas">
+      <label>Nome completo *<input name="nome" required maxlength="80" autocomplete="name"></label>
+      <label>Telefone/WhatsApp ou e-mail *<input name="contato" required maxlength="120" autocomplete="tel"></label>
+    </div>
+    <label>Vaga de interesse *
+      <select name="vaga" required>
+        <option value="">Escolha</option>
+        <option>Operador(a) de caixa</option>
+        <option>Repositor(a)</option>
+        <option>Padaria</option>
+        <option>Frios e açougue</option>
+        <option>Rotisseria</option>
+        <option>Limpeza</option>
+        <option>Outra</option>
+      </select>
+    </label>
+    <label>Conte um pouco sobre você (opcional)<textarea name="mensagem" maxlength="1500" rows="4" placeholder="Experiência, disponibilidade de horário, bairro onde mora…"></textarea></label>
+    <label>Pré-currículo (opcional) · PDF, Word ou foto, até 2 MB<input type="file" name="arquivo" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></label>
+    <label class="escondido" aria-hidden="true">Site<input name="site_url" tabindex="-1" autocomplete="off"></label>
+    <label class="aceite"><input type="checkbox" name="aceite" required> Li a <a href="privacidade.html" target="_blank">política de privacidade</a> e autorizo o Mercado Pioneiro a guardar meus dados e o meu currículo por até 6 meses para processos de seleção.</label>
+    <button type="submit" class="botao">Enviar candidatura</button>
+    <p id="aviso" class="aviso" role="status"></p>
+  </form>
+  <p class="voltar"><a href="index.html">← Voltar para a página inicial</a></p>
+</main>
+<script src="formulario.js"></script>
+<script>
+const LIMITE = 2 * 1024 * 1024, TIPOS = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
+document.getElementById('f').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const f = ev.target, aviso = document.getElementById('aviso'), d = Object.fromEntries(new FormData(f));
+  const erro = t => { aviso.textContent = t; aviso.className = 'aviso erro'; };
+  if (!String(d.nome || '').trim() || !String(d.contato || '').trim() || !d.vaga) return erro('Preencha nome, contato e vaga.');
+  if (!f.aceite.checked) return erro('Marque a autorização para guardarmos os seus dados.');
+  const arq = f.arquivo.files[0];
+  const dados = { nome: d.nome.trim(), contato: d.contato.trim(), vaga: d.vaga, mensagem: (d.mensagem || '').trim(), site_url: d.site_url };
+  if (arq) {
+    const ext = arq.name.split('.').pop().toLowerCase();
+    if (!TIPOS.includes(ext)) return erro('O pré-currículo precisa ser PDF, Word (.doc/.docx) ou foto (.jpg/.png).');
+    if (arq.size > LIMITE) return erro('O arquivo passa de 2 MB. Mande uma versão menor (ou uma foto).');
+    dados.arquivo_nome = arq.name.slice(-120);
+    dados.arquivo_base64 = await pioneiroBase64(arq);
+  }
+  const ok = await pioneiroEnviar('candidatura', dados, aviso, f.querySelector('button'));
+  if (ok) f.reset();
+});
+</script>
+</body>
+</html>
