@@ -18,7 +18,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--verde);border-co
 .tipos label{display:inline-flex;align-items:center;gap:6px;font-weight:500;background:var(--areia);padding:8px 14px;border-radius:999px;cursor:pointer}
 .tipos input{width:auto}
 .aceite{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.9rem;color:var(--cinza)}
-.aceite input{width:auto;margin-top:4px}
+.aceite input{width:auto;flex:none;margin:4px 0 0}
+.aceite span{flex:1;min-width:0}
 .aceite a{color:var(--verde)}
 .escondido{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .botao{justify-self:start;background:var(--verde);color:#fff;border:0;padding:12px 24px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
